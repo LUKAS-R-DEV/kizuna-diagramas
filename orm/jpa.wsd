@@ -1,0 +1,145 @@
+@startuml KIZUNA_ORM_Unico
+title Mapeamento objeto-relacional (JPA) - PostgreSQL
+
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 13
+top to bottom direction
+
+package "Kizuna-core-service\nschema core" {
+
+  class inventory <<Entity>> {
+    id : Long <<PK>>
+    name : String
+    category : String
+    location : String
+    quantity : Double
+    min_stock : Double
+    supplier : String
+    status : Status
+    item_type : Type
+    active : Boolean
+  }
+
+  enum Status {
+    CRITICAL
+    GOOD
+  }
+
+  enum Type {
+    RAW
+    FINISHED
+    WASTE
+  }
+
+  class recipe <<Entity>> {
+    id : Long <<PK>>
+    name : String
+    description : String
+    active : Boolean
+    created_at : LocalDateTime
+    updated_at : LocalDateTime
+    estimated_production_time : Long
+    product_id : Long <<FK>>
+  }
+
+  class recipe_item <<Entity>> {
+    id : Long <<PK>>
+    recipe_id : Long <<FK>>
+    inventory_id : Long <<FK>>
+    quantity : Double
+  }
+
+  class inventory_movements <<Entity>> {
+    id : Long <<PK>>
+    inventory_id : Long <<FK>>
+    quantity : Double
+    reason : String
+    created_at : LocalDateTime
+    updated_at : LocalDateTime
+    movement_type : MovementType
+  }
+
+  enum MovementType {
+    ENTRY
+    EXIT
+    WASTE
+  }
+
+  class production_order <<Entity>> {
+    id : Long <<PK>>
+    quantity_to_produce : Integer
+    operator_id : String
+    operator_name : String
+    order_status : ProductionOrderStatus
+    recipe_id : Long <<FK>>
+    priority : Integer
+    deadline : LocalDateTime
+    queue_position : Integer
+    rework_count : Integer
+  }
+
+  enum ProductionOrderStatus {
+    PLANNED
+    IN_PROGRESS
+    WAITING_INSPECTION
+    APPROVED
+    PAUSED
+    REWORK
+    REJECTED
+    CANCELLED
+    FINISHED_BY_TIME
+  }
+
+  class quality_inspection <<Entity>> {
+    id : Long <<PK>>
+    production_order_id : Long <<FK>>
+    inspection_status : QualityInspectionStatus
+    notes : String
+    inspected_by : String
+    created_at : LocalDateTime
+  }
+
+  enum QualityInspectionStatus {
+    APPROVED
+    REWORK
+    REJECTED
+  }
+
+  recipe --> inventory : product_id
+  recipe *-- recipe_item : recipe_id
+  recipe_item --> inventory : inventory_id
+  inventory_movements --> inventory : inventory_id
+  production_order --> recipe : recipe_id
+  quality_inspection --> production_order : production_order_id
+  inventory --> Status
+  inventory --> Type
+  inventory_movements --> MovementType
+  production_order --> ProductionOrderStatus
+  quality_inspection --> QualityInspectionStatus
+}
+
+package "kizuna-iam-service\nschema core no codigo" {
+
+  class users <<Entity>> {
+    keycloak_id : String <<PK>>
+    username : String
+    full_name : String
+    email : String
+  }
+
+  class users_roles <<ElementCollection>> {
+    users_keycloak_id : String <<FK>>
+    roles : String
+  }
+
+  users *-- users_roles
+}
+
+note as NORM
+  Hibernate ddl-auto update.
+  operator_id referencia users.keycloak_id
+  sem @JoinColumn (referencia logica).
+  item_type / order_status: colunas "type" e "status" no banco.
+end note
+
+@enduml

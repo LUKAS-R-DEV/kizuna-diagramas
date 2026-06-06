@@ -1,0 +1,82 @@
+@startuml KIZUNA_DER_MongoDB
+
+title DER Logico - MongoDB
+
+entity "production_events" as production_events {
+  * **_id** : OBJECTID <<PK>>
+  --
+  order_id : BIGINT
+  recipe_name : VARCHAR
+  status : VARCHAR
+  event_type : VARCHAR
+  timestamp : TIMESTAMP
+  quantity : DOUBLE
+  priority : INTEGER
+}
+
+entity "inventory_events" as inventory_events {
+  * **_id** : OBJECTID <<PK>>
+  --
+  inventory_id : BIGINT
+  inventory_name : VARCHAR
+  status : VARCHAR
+  active : BOOLEAN
+  event_type : VARCHAR
+  quantity : DOUBLE
+  timestamp : TIMESTAMP
+}
+
+entity "recipe_events" as recipe_events {
+  * **_id** : OBJECTID <<PK>>
+  --
+  recipe_id : BIGINT
+  recipe_name : VARCHAR
+  event_type : VARCHAR
+  timestamp : TIMESTAMP
+}
+
+entity "inventory_movement_events" as inv_mov_events {
+  * **_id** : OBJECTID <<PK>>
+  --
+  inventory_id : BIGINT
+  inventory_name : VARCHAR
+  movement_type : VARCHAR
+  quantity : DOUBLE
+  timestamp : TIMESTAMP
+}
+
+entity "quality_inspection_events" as qi_events {
+  * **_id** : OBJECTID <<PK>>
+  --
+  order_id : BIGINT
+  product_name : VARCHAR
+  event_type : VARCHAR
+  result : VARCHAR
+  timestamp : TIMESTAMP
+}
+
+entity "audit_logs" as audit_logs {
+  * **_id** : OBJECTID <<PK>>
+  --
+  action : VARCHAR
+  entity : VARCHAR
+  entity_id : VARCHAR
+  username : VARCHAR
+  user_id : VARCHAR
+  timestamp : TIMESTAMP
+  details : JSON
+}
+
+entity "notifications" as notifications {
+  * **_id** : OBJECTID <<PK>>
+  --
+  title : VARCHAR
+  message : VARCHAR
+  is_read : BOOLEAN
+  timestamp : TIMESTAMP
+  target_role : VARCHAR
+  event_type : VARCHAR
+  user_id : VARCHAR
+}
+
+@enduml

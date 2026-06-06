@@ -1,0 +1,38 @@
+@startuml KIZUNA_BPMN_01_Producao
+title BPMN 1/2 - Execucao da ordem de producao
+
+skinparam shadowing false
+skinparam defaultFontSize 14
+
+|Planejador|
+start
+:Criar ordem de producao;
+:Status PLANNED;
+
+if (Cancelar OP?) then (sim)
+  :Status CANCELLED;
+  stop
+endif
+
+|Operador|
+:Iniciar producao;
+:Status IN_PROGRESS;
+
+if (Estoque insuficiente?) then (sim)
+  stop
+endif
+
+:Executar producao;
+
+if (Pausar?) then (sim)
+  :Status PAUSED;
+  :Retomar producao;
+  :Status IN_PROGRESS;
+endif
+
+|Sistema ou Operador|
+:Encerrar producao;
+:Status WAITING_INSPECTION;
+stop
+
+@enduml

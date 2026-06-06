@@ -1,0 +1,57 @@
+@startuml KIZUNA_Fluxo_Navegacao_Perfis
+title Fluxo de navegacao por perfil - KIZUNA
+
+skinparam shadowing false
+skinparam activityBackgroundColor #E6E6FA
+skinparam activityBorderColor #333366
+skinparam activityFontColor black
+
+|Planejador|
+start
+:Home;
+:Receitas BOM;
+:Ordens de Producao;
+:Fila de Producao;
+:Notificacoes;
+stop
+
+|Operador|
+start
+:Home;
+:Painel do Operador;
+:Ordens de Producao;
+:Notificacoes;
+stop
+
+|Inspetor|
+start
+:Home;
+:Inspecao de Qualidade;
+:Notificacoes;
+stop
+
+|Gestor de Estoque|
+start
+:Home;
+:Gestao de Estoque;
+:Movimentacoes de Estoque;
+:Notificacoes;
+stop
+
+|Executivo|
+start
+:Home;
+:Dashboard Executivo;
+:Relatorios;
+:TAKA CORE IA;
+:Notificacoes;
+stop
+
+|Auditor|
+start
+:Home;
+:Logs de Auditoria;
+:Notificacoes;
+stop
+
+@enduml

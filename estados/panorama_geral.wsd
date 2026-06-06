@@ -1,0 +1,20 @@
+@startuml KIZUNA_Estados_Panorama
+title Panorama - Diagramas de estados KIZUNA
+
+skinparam shadowing false
+top to bottom direction
+
+rectangle "1. Ordem de Producao\nProductionOrderStatus" as D1 #E8F4FD
+rectangle "2. Inspecao de Qualidade\nQualityInspectionStatus" as D2 #E8F4FD
+rectangle "3. Estoque\nInventory.status" as D3 #E8F4FD
+
+D1 -down-> D2 : finish() leva a\nWAITING_INSPECTION
+D2 -down-> D1 : resultado altera OP\nAPPROVED / REWORK / REJECTED
+D1 -down-> D3 : APPROVED adiciona\nproduto ao estoque
+
+note as N0
+  Detalhes nas fatias 1, 2 e 3.
+  Implementacao: Kizuna-core-service.
+end note
+
+@enduml

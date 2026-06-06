@@ -1,0 +1,34 @@
+@startuml
+actor "Usuário" as User
+actor "Gestor de Acesso" as Admin
+
+participant "Frontend (React)" as FE
+participant "API Gateway" as GW
+participant "Auth Service" as AS
+participant "IAM Database" as DB
+
+== LOGIN ==
+
+User -> FE : Inserir credenciais
+FE -> GW : POST /auth/login
+GW -> AS : autenticar()
+
+AS -> DB : validarUsuario()
+DB --> AS : dados válidos
+
+AS --> GW : JWT Token
+GW --> FE : Token
+
+FE --> User : Acesso concedido
+
+== GESTÃO DE USUÁRIOS ==
+
+Admin -> FE : Criar usuário
+FE -> GW : POST /users
+GW -> AS : createUser()
+
+AS -> DB : salvar usuário
+AS --> GW : OK
+GW --> FE : Usuário criado
+
+@enduml

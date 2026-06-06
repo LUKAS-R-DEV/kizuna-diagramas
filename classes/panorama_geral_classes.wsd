@@ -1,0 +1,355 @@
+@startuml KIZUNA_Panorama_Geral
+title KIZUNA - Panorama Geral (classes, atributos e metodos)
+
+skinparam classAttributeIconSize 0
+skinparam nodesep 25
+skinparam ranksep 30
+skinparam linetype ortho
+
+' ===================== CORE =====================
+package "Kizuna-core-service" {
+
+  class Inventory <<Entity>> {
+    -id: Long
+    -name: String
+    -category: String
+    -location: String
+    -quantity: Double
+    -minStock: Double
+    -supplier: String
+    -status: Status
+    -type: Type
+    -active: Boolean
+    --
+    +updateStatus(): void
+    +getId(): Long
+    +setId(Long): void
+    +getName(): String
+    +setName(String): void
+    +getQuantity(): Double
+    +setQuantity(Double): void
+    +getStatus(): Status
+    +getType(): Type
+  }
+
+  enum Status {
+    CRITICAL
+    GOOD
+  }
+
+  enum Type {
+    RAW
+    FINISHED
+    WASTE
+    +fromString(value: String): Type
+  }
+
+  class Recipe <<Entity>> {
+    -id: Long
+    -name: String
+    -description: String
+    -active: Boolean
+    -createdAt: LocalDateTime
+    -updatedAt: LocalDateTime
+    -estimatedProductionTime: Long
+    -product: Inventory
+    -items: Set~RecipeItem~
+    --
+    +prePersist(): void
+    +preUpdate(): void
+    +equals(Object): boolean
+    +hashCode(): int
+    +addItem(RecipeItem): void
+    +removeItem(RecipeItem): void
+    +getId(): Long
+    +getName(): String
+    +getProduct(): Inventory
+    +getItems(): Set~RecipeItem~
+  }
+
+  class RecipeItem <<Entity>> {
+    -id: Long
+    -recipe: Recipe
+    -inventory: Inventory
+    -quantity: Double
+    --
+    +getId(): Long
+    +getRecipe(): Recipe
+    +setRecipe(Recipe): void
+    +getInventory(): Inventory
+    +setInventory(Inventory): void
+    +getQuantity(): Double
+    +setQuantity(Double): void
+  }
+
+  class InventoryMovement <<Entity>> {
+    -id: Long
+    -inventory: Inventory
+    -quantity: Double
+    -reason: String
+    -createdAt: LocalDateTime
+    -updatedAt: LocalDateTime
+    -type: MovementType
+    --
+    +prePersist(): void
+    +preUpdate(): void
+    +getInventory(): Inventory
+    +getType(): MovementType
+  }
+
+  enum MovementType {
+    ENTRY
+    EXIT
+    WASTE
+  }
+
+  class ProductionOrder <<Entity>> {
+    -id: Long
+    -quantityToProduce: Integer
+    -startTime: LocalDateTime
+    -lastStartTime: LocalDateTime
+    -workedMinutes: Long
+    -estimatedTotalTime: Long
+    -operatorName: String
+    -operatorId: String
+    -endTime: LocalDateTime
+    -reworkCount: Integer
+    -createdBy: String
+    -createdAt: LocalDateTime
+    -updatedAt: LocalDateTime
+    -priority: Integer
+    -deadline: LocalDateTime
+    -queuePosition: Integer
+    -status: ProductionOrderStatus
+    -recipe: Recipe
+    --
+    +prePersist(): void
+    +preUpdate(): void
+    +getId(): Long
+    +getStatus(): ProductionOrderStatus
+    +setStatus(ProductionOrderStatus): void
+    +getRecipe(): Recipe
+    +setRecipe(Recipe): void
+    +getOperatorId(): String
+  }
+
+  enum ProductionOrderStatus {
+    PLANNED
+    IN_PROGRESS
+    WAITING_INSPECTION
+    APPROVED
+    PAUSED
+    REWORK
+    REJECTED
+    CANCELLED
+    FINISHED_BY_TIME
+  }
+
+  class QualityInspection <<Entity>> {
+    -id: Long
+    -productionOrder: ProductionOrder
+    -status: QualityInspectionStatus
+    -notes: String
+    -inspectedBy: String
+    -createdAt: LocalDateTime
+    --
+    -prePersist(): void
+    +getId(): Long
+    +getProductionOrder(): ProductionOrder
+    +getStatus(): QualityInspectionStatus
+    +setStatus(QualityInspectionStatus): void
+  }
+
+  enum QualityInspectionStatus {
+    APPROVED
+    REWORK
+    REJECTED
+  }
+
+  Recipe --> Inventory : product
+  Recipe *-- RecipeItem : items
+  RecipeItem --> Recipe
+  RecipeItem --> Inventory
+  InventoryMovement --> Inventory
+  ProductionOrder --> Recipe
+  QualityInspection --> ProductionOrder
+  Inventory --> Status
+  Inventory --> Type
+  InventoryMovement --> MovementType
+  ProductionOrder --> ProductionOrderStatus
+  QualityInspection --> QualityInspectionStatus
+}
+
+' ===================== IAM =====================
+package "kizuna-iam-service" {
+
+  class User <<Entity>> {
+    -keycloakId: String
+    -username: String
+    -fullName: String
+    -email: String
+    -roles: List~String~
+    --
+    +User(keycloakId, username, email, fullName, roles): void
+    +getKeycloakId(): String
+    +getUsername(): String
+    +getEmail(): String
+    +getFullName(): String
+    +getRoles(): List~String~
+    +setRoles(List~String~): void
+  }
+}
+
+' ===================== DATA (CQRS) =====================
+package "kizuna-data-service" {
+
+  class ProductionEvent <<Document>> {
+    -id: String
+    -orderId: Long
+    -recipeName: String
+    -status: String
+    -type: String
+    -timestamp: LocalDateTime
+    -quantity: Number
+    -priority: Number
+    --
+    +getId(): String
+    +getOrderId(): Long
+    +getRecipeName(): String
+    +getTimestamp(): LocalDateTime
+  }
+
+  class InventoryEvent <<Document>> {
+    -id: String
+    -inventoryId: Long
+    -inventoryName: String
+    -status: String
+    -active: boolean
+    -type: String
+    -quantity: Number
+    -timestamp: LocalDateTime
+    --
+    +getInventoryId(): Long
+    +isActive(): boolean
+    +getTimestamp(): LocalDateTime
+  }
+
+  class RecipeEvent <<Document>> {
+    -id: String
+    -recipeId: Long
+    -recipeName: String
+    -type: String
+    -timestamp: LocalDateTime
+    --
+    +getRecipeId(): Long
+    +getRecipeName(): String
+  }
+
+  class InventoryMovementEvent <<Document>> {
+    -id: String
+    -inventoryId: Long
+    -inventoryName: String
+    -movementType: String
+    -quantity: Number
+    -timestamp: LocalDateTime
+    --
+    +getInventoryId(): Long
+    +getMovementType(): String
+  }
+
+  class QualityInspectionEvent <<Document>> {
+    -id: String
+    -orderId: Long
+    -productName: String
+    -type: String
+    -result: String
+    -timestamp: LocalDateTime
+    --
+    +getOrderId(): Long
+    +getResult(): String
+  }
+}
+
+' ===================== AUDIT / NOTIFICATION =====================
+package "kizuna-audit-service" {
+
+  class Audit <<Document>> {
+    -id: String
+    -action: String
+    -entity: String
+    -entityId: String
+    -username: String
+    -userId: String
+    -timestamp: LocalDateTime
+    -details: Map~String,Object~
+    --
+    +builder(): AuditBuilder
+    +getId(): String
+    +getAction(): String
+    +getEntity(): String
+    +getEntityId(): String
+    +getDetails(): Map~String,Object~
+  }
+}
+
+package "kizuna_notification_service" {
+
+  class Notification <<Document>> {
+    -id: String
+    -title: String
+    -message: String
+    -isRead: boolean
+    -timestamp: LocalDateTime
+    -targetRole: String
+    -type: String
+    -userId: String
+    --
+    +builder(): NotificationBuilder
+    +getId(): String
+    +getTitle(): String
+    +getMessage(): String
+    +isRead(): boolean
+    +setRead(boolean): void
+    +getUserId(): String
+  }
+}
+
+' ===================== INTEGRACAO =====================
+class Keycloak <<external>> {
+  +autenticar(): void
+  +emitirToken(): void
+}
+
+class RabbitMQ <<broker>> {
+  +publicar(topico, payload): void
+  +consumir(fila): void
+}
+
+class EventPublisher <<component>> {
+  +publish(topic, entity, entityId, userId, username, data): void
+}
+
+ProductionOrder ..> User : operatorId
+User ..> Keycloak
+
+Inventory ..> RabbitMQ : eventos estoque
+Recipe ..> RabbitMQ : eventos receita
+ProductionOrder ..> RabbitMQ : eventos producao
+QualityInspection ..> RabbitMQ : eventos inspecao
+EventPublisher ..> RabbitMQ
+
+RabbitMQ ..> ProductionEvent
+RabbitMQ ..> InventoryEvent
+RabbitMQ ..> RecipeEvent
+RabbitMQ ..> InventoryMovementEvent
+RabbitMQ ..> QualityInspectionEvent
+RabbitMQ ..> Audit
+RabbitMQ ..> Notification
+
+note as N1
+  Metodos get/set adicionais existem via Lombok @Data
+  nas entidades anotadas. EventPublisher pertence ao Core
+  (camada shared/messaging), incluido para o fluxo assincrono.
+end note
+
+@enduml

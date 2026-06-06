@@ -1,0 +1,69 @@
+@startuml Diagrama ER
+
+entity User {
+  +id : UUID
+  name : String
+  email : String
+  password : String
+  role : String
+  createdAt : DateTime
+}
+
+entity ProductionOrder {
+  +id : UUID
+  code : String
+  priority : Integer
+  status : String
+  deadline : Date
+  createdAt : DateTime
+}
+
+entity ProductionLot {
+  +id : UUID
+  lotNumber : String
+  status : String
+  startedAt : DateTime
+  finishedAt : DateTime
+}
+
+entity Material {
+  +id : UUID
+  code : String
+  name : String
+  unit : String
+  quantity : Decimal
+  minimumStock : Decimal
+}
+
+entity OrderMaterial {
+  +id : UUID
+  quantityRequired : Decimal
+}
+
+entity InventoryMovement {
+  +id : UUID
+  type : String
+  quantity : Decimal
+  movementDate : DateTime
+}
+
+entity QualityInspection {
+  +id : UUID
+  result : String
+  observation : String
+  inspectedAt : DateTime
+}
+
+User ||--o{ ProductionOrder : creates
+ProductionOrder ||--o{ ProductionLot : generates
+ProductionOrder ||--o{ OrderMaterial : requires
+Material ||--o{ OrderMaterial : used_in
+
+Material ||--o{ InventoryMovement : movement
+ProductionLot ||--o{ InventoryMovement : generates
+
+ProductionLot ||--|| QualityInspection : inspected
+
+User ||--o{ QualityInspection : performs
+
+@enduml

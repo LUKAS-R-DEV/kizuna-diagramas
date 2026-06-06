@@ -1,0 +1,23 @@
+@startuml
+
+package "Frontend" {
+  [React App]
+}
+
+package "Backend" {
+  [Auth Service]
+  [Production Service]
+  [Inventory Service]
+  [Quality Service]
+  [Sequencing Service]
+}
+
+[React App] --> [Auth Service]
+[React App] --> [Production Service]
+[React App] --> [Inventory Service]
+[React App] --> [Quality Service]
+
+[Quality Service] --> [Sequencing Service]
+[Production Service] --> [Inventory Service]
+
+@enduml

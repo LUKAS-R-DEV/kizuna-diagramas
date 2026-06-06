@@ -1,0 +1,38 @@
+@startuml
+actor "Gerente de Estoque" as Inventory
+
+participant "Frontend (React)" as FE
+participant "API Gateway" as GW
+participant "Inventory Service" as IS
+participant "Message Broker" as MB
+
+== CADASTRO DE MATERIAL ==
+
+Inventory -> FE : Cadastrar Material
+FE -> GW : POST /materials
+GW -> IS : criarMaterial()
+
+IS --> GW : OK
+GW --> FE : Material cadastrado
+
+== CONTROLE DE ESTOQUE ==
+
+Inventory -> FE : Atualizar Estoque
+FE -> GW : PUT /inventory
+GW -> IS : atualizarQuantidade()
+
+IS -> MB : publish InventoryUpdated
+
+IS --> GW : OK
+GW --> FE : Estoque atualizado
+
+== CONSULTA DE MOVIMENTAÇÕES ==
+
+Inventory -> FE : Consultar Movimentações
+FE -> GW : GET /inventory/movements
+GW -> IS : buscarMovimentacoes()
+
+IS --> GW : lista
+GW --> FE : resultado
+
+@enduml

@@ -1,0 +1,227 @@
+@startuml KIZUNA_Diagrama_de_Classes
+title KIZUNA — Modelo de Domínio (Diagrama de Classes)
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+top to bottom direction
+
+package "Kizuna-core-service\n(PostgreSQL / JPA)" #E8F4FD {
+
+  class Inventory <<Entity>> {
+    +id: Long
+    +name: String
+    +category: String
+    +location: String
+    +quantity: Double
+    +minStock: Double
+    +supplier: String
+    +status: Status
+    +type: Type
+    +active: Boolean
+  }
+
+  enum Status <<enum>> {
+    CRITICAL
+    GOOD
+  }
+
+  enum Type <<enum>> {
+    RAW
+    FINISHED
+    WASTE
+  }
+
+  class Recipe <<Entity>> {
+    +id: Long
+    +name: String
+    +description: String
+    +active: Boolean
+    +createdAt: LocalDateTime
+    +updatedAt: LocalDateTime
+    +estimatedProductionTime: Long
+  }
+
+  class RecipeItem <<Entity>> {
+    +id: Long
+    +quantity: Double
+  }
+
+  class ProductionOrder <<Entity>> {
+    +id: Long
+    +quantityToProduce: Integer
+    +startTime: LocalDateTime
+    +lastStartTime: LocalDateTime
+    +workedMinutes: Long
+    +estimatedTotalTime: Long
+    +operatorName: String
+    +operatorId: String
+    +endTime: LocalDateTime
+    +reworkCount: Integer
+    +createdBy: String
+    +createdAt: LocalDateTime
+    +updatedAt: LocalDateTime
+    +priority: Integer
+    +deadline: LocalDateTime
+    +queuePosition: Integer
+    +status: ProductionOrderStatus
+  }
+
+  enum ProductionOrderStatus <<enum>> {
+    PLANNED
+    IN_PROGRESS
+    WAITING_INSPECTION
+    APPROVED
+    PAUSED
+    REWORK
+    REJECTED
+    CANCELLED
+    FINISHED_BY_TIME
+  }
+
+  class InventoryMovement <<Entity>> {
+    +id: Long
+    +quantity: Double
+    +reason: String
+    +createdAt: LocalDateTime
+    +updatedAt: LocalDateTime
+    +type: MovementType
+  }
+
+  enum MovementType <<enum>> {
+    ENTRY
+    EXIT
+    WASTE
+  }
+
+  class QualityInspection <<Entity>> {
+    +id: Long
+    +status: QualityInspectionStatus
+    +notes: String
+    +inspectedBy: String
+    +createdAt: LocalDateTime
+  }
+
+  enum QualityInspectionStatus <<enum>> {
+    APPROVED
+    REWORK
+    REJECTED
+  }
+
+  Recipe "1" --> "0..1" Inventory : product >
+  Recipe "1" *-- "0..*" RecipeItem : items
+  RecipeItem "0..*" --> "1" Recipe : recipe
+  RecipeItem "0..*" --> "1" Inventory : inventory
+  ProductionOrder "0..*" --> "1" Recipe : recipe
+  InventoryMovement "0..*" --> "1" Inventory : inventory
+  QualityInspection "0..*" --> "1" ProductionOrder : productionOrder
+
+  Inventory ..> Status
+  Inventory ..> Type
+  ProductionOrder ..> ProductionOrderStatus
+  InventoryMovement ..> MovementType
+  QualityInspection ..> QualityInspectionStatus
+}
+
+package "kizuna-iam-service\n(PostgreSQL / JPA)" #F3E5F5 {
+  class User <<Entity>> {
+    +keycloakId: String
+    +username: String
+    +fullName: String
+    +email: String
+    +roles: List<String>
+  }
+}
+
+package "kizuna-data-service\n(MongoDB — CQRS Read)" #FFF3E0 {
+
+  class ProductionEvent <<Document>> {
+    +id: String
+    +orderId: Long
+    +recipeName: String
+    +status: String
+    +type: String
+    +timestamp: LocalDateTime
+    +quantity: Number
+    +priority: Number
+  }
+
+  class InventoryEvent <<Document>> {
+    +id: String
+    +inventoryId: Long
+    +inventoryName: String
+    +status: String
+    +active: boolean
+    +type: String
+    +quantity: Number
+    +timestamp: LocalDateTime
+  }
+
+  class RecipeEvent <<Document>> {
+    +id: String
+    +recipeId: Long
+    +recipeName: String
+    +type: String
+    +timestamp: LocalDateTime
+  }
+
+  class InventoryMovementEvent <<Document>> {
+    +id: String
+    +inventoryId: Long
+    +inventoryName: String
+    +movementType: String
+    +quantity: Number
+    +timestamp: LocalDateTime
+  }
+
+  class QualityInspectionEvent <<Document>> {
+    +id: String
+    +orderId: Long
+    +productName: String
+    +type: String
+    +result: String
+    +timestamp: LocalDateTime
+  }
+}
+
+package "kizuna-audit-service\n(MongoDB)" #E8F5E9 {
+  class Audit <<Document>> {
+    +id: String
+    +action: String
+    +entity: String
+    +entityId: String
+    +username: String
+    +userId: String
+    +timestamp: LocalDateTime
+    +details: Map<String, Object>
+  }
+}
+
+package "kizuna_notification_service\n(MongoDB)" #E8F5E9 {
+  class Notification <<Document>> {
+    +id: String
+    +title: String
+    +message: String
+    +isRead: boolean
+    +timestamp: LocalDateTime
+    +targetRole: String
+    +type: String
+    +userId: String
+  }
+}
+
+ProductionOrder ..> User : operatorId\n(referência lógica)
+ProductionEvent ..> ProductionOrder : orderId
+InventoryEvent ..> Inventory : inventoryId
+RecipeEvent ..> Recipe : recipeId
+InventoryMovementEvent ..> Inventory : inventoryId
+QualityInspectionEvent ..> ProductionOrder : orderId
+Audit ..> User : userId
+
+note as N1
+  **Event-Driven (RabbitMQ)**
+  O Core publica eventos (produção, estoque, receita, inspeção, auditoria, notificação).
+  data-service, audit-service e notification_service
+  consomem e persistem documentos desnormalizados.
+end note
+
+@enduml

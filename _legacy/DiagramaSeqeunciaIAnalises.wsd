@@ -1,0 +1,49 @@
+@startuml
+actor "Executivo" as Executive
+actor "Auditor" as Auditor
+
+participant "Frontend (React)" as FE
+participant "API Gateway" as GW
+participant "Report Service" as RS
+participant "Audit Service" as AS
+participant "Message Broker" as MB
+participant "Analytics Database (MongoDB)" as DB
+
+== DASHBOARD EXECUTIVO ==
+
+Executive -> FE : Visualizar indicadores
+FE -> GW : GET /dashboard
+GW -> RS : gerarIndicadores()
+
+RS -> DB : consultar dados agregados
+RS --> GW : dados
+GW --> FE : dashboard
+
+== EXPORTAÇÃO DE RELATÓRIO ==
+
+Executive -> FE : Exportar PDF
+FE -> GW : GET /report/pdf
+GW -> RS : gerarPDF()
+
+RS --> GW : arquivo
+GW --> FE : download
+
+== AUDITORIA ==
+
+Auditor -> FE : Consultar histórico
+FE -> GW : GET /audit
+GW -> AS : buscarLogs()
+
+AS -> DB : consultar eventos
+AS --> GW : logs
+GW --> FE : resultado
+
+== CONSUMO DE EVENTOS ==
+
+MB -> RS : consumir eventos
+MB -> AS : consumir eventos
+
+RS -> DB : atualizar indicadores
+AS -> DB : registrar auditoria
+
+@enduml

@@ -1,0 +1,85 @@
+@startuml
+actor "Gerente de Planejamento" as Planner
+actor "Operador de Produção" as Operator
+actor "Inspetor de Qualidade" as Inspector
+
+participant "Frontend (React)" as FE
+participant "API Gateway" as GW
+participant "Production Service" as PS
+participant "Inventory Service" as IS
+participant "Quality Service" as QS
+participant "Sequencing Service" as SS
+participant "Message Broker" as MB
+
+== PLANEJAMENTO DA PRODUÇÃO ==
+
+Planner -> FE : Cadastrar Ordem de Produção
+FE -> GW : POST /production
+GW -> PS : criarOrdem()
+
+PS -> SS : calcularPosicaoFila()
+SS --> PS : posição definida
+
+PS --> GW : OK
+GW --> FE : Ordem cadastrada
+
+Planner -> FE : Reordenar Fila
+FE -> GW : PUT /production/reorder
+GW -> SS : reordenarFila()
+
+SS -> MB : publish QueueUpdated
+SS --> GW : OK
+GW --> FE : Fila atualizada
+
+== INÍCIO DA PRODUÇÃO ==
+
+Operator -> FE : Iniciar Produção
+FE -> GW : POST /production/start
+GW -> PS : iniciarOrdem()
+
+PS -> IS : verificarEstoque()
+IS --> PS : OK
+
+PS -> IS : baixarMateriais()
+PS -> MB : publish ProductionStarted
+
+PS --> GW : OK
+GW --> FE : Produção iniciada
+
+== CONCLUSÃO DA PRODUÇÃO ==
+
+Operator -> FE : Finalizar Produção
+FE -> GW : POST /production/finish
+GW -> PS : finalizarOrdem()
+
+PS -> MB : publish ProductionFinished
+
+PS --> GW : OK
+GW --> FE : Aguardando inspeção
+
+== INSPEÇÃO DE QUALIDADE ==
+
+Inspector -> FE : Registrar Inspeção
+FE -> GW : POST /quality
+GW -> QS : registrarInspecao()
+
+QS -> MB : publish QualityInspected
+
+alt Lote Reprovado
+    QS -> PS : bloquearLote()
+    QS -> MB : publish ProductionRejected
+end
+
+QS --> GW : OK
+GW --> FE : Resultado registrado
+
+== REAÇÃO DO SISTEMA ==
+
+MB -> SS : consumir evento
+
+alt Evento = ProductionRejected
+    SS -> SS : recalcularFila()
+    SS -> MB : publish QueueUpdated
+end
+
+@enduml

@@ -1,0 +1,37 @@
+@startuml KIZUNA_Comp_Mensageria
+title Componentes - Mensageria e tempo real
+
+skinparam shadowing false
+skinparam defaultFontSize 15
+skinparam componentFontSize 14
+skinparam nodesep 40
+skinparam ranksep 38
+top to bottom direction
+
+component "kizuna-core-service" as CORE
+
+component "EventPublisher\npublica EventTopics" as EP
+
+component "RabbitMQ\nexchange e filas" as MQ
+
+component "kizuna-data-service\nfila data.events.queue\npersiste eventos no MongoDB" as DATA
+
+component "kizuna-audit-service\nfila audit.queue\npersiste audit_logs" as AUDIT
+
+component "kizuna-notification-service\nfila notification.queue\ngrava Notification" as NOTIF
+
+component "Frontend Web\nrecebe WebSocket STOMP" as FE
+
+CORE -down-> EP
+EP -down-> MQ
+MQ -down-> DATA
+MQ -down-> AUDIT
+MQ -down-> NOTIF
+NOTIF -down-> FE : push em tempo real
+
+note as N3
+  Padrao Event-Driven: API REST do Core
+  nao espera os consumidores.
+end note
+
+@enduml

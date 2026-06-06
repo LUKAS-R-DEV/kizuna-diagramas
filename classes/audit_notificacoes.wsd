@@ -1,0 +1,67 @@
+@startuml KIZUNA_06_Audit_Notification
+title Fatia 6/6 - Auditoria e Notificacoes
+
+skinparam classAttributeIconSize 0
+top to bottom direction
+
+package "kizuna-audit-service e kizuna_notification_service" {
+
+  class Audit <<Document>> {
+    -id: String
+    -action: String
+    -entity: String
+    -entityId: String
+    -username: String
+    -userId: String
+    -timestamp: LocalDateTime
+    -details: Map
+    --
+    +builder(): AuditBuilder
+    +getId(): String
+    +getAction(): String
+    +getEntity(): String
+    +getEntityId(): String
+    +getUsername(): String
+    +getUserId(): String
+    +getTimestamp(): LocalDateTime
+    +getDetails(): Map
+  }
+
+  class Notification <<Document>> {
+    -id: String
+    -title: String
+    -message: String
+    -isRead: boolean
+    -timestamp: LocalDateTime
+    -targetRole: String
+    -type: String
+    -userId: String
+    --
+    +builder(): NotificationBuilder
+    +getId(): String
+    +getTitle(): String
+    +getMessage(): String
+    +isRead(): boolean
+    +setRead(boolean): void
+    +getTimestamp(): LocalDateTime
+    +getTargetRole(): String
+    +getType(): String
+    +getUserId(): String
+  }
+}
+
+class UserRef <<IAM ref>> {
+  +keycloakId: String
+}
+
+Audit ..> UserRef : userId
+Notification ..> UserRef : userId
+
+note bottom
+  Documentos MongoDB sem JPA.
+  Referencia logica ao IAM (Fatia 3).
+  Alimentados por event.audit e event.notification
+  publicados na Fatia 5.
+end note
+
+@enduml

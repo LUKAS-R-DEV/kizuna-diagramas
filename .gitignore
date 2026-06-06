@@ -1,0 +1,17 @@
+# PlantUML / export outputs
+*.png
+*.svg
+*.pdf
+out/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Temporários
+*.tmp
+*.bak

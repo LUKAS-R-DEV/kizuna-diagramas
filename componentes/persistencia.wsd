@@ -1,0 +1,34 @@
+@startuml KIZUNA_Comp_Persistencia
+title Componentes - Persistencia de dados
+
+skinparam shadowing false
+skinparam defaultFontSize 15
+skinparam componentFontSize 14
+skinparam nodesep 38
+skinparam ranksep 38
+top to bottom direction
+
+component "PostgreSQL\ndatabase kizuna" as PG
+
+component "kizuna-core-service :8082\nschema core\n-----\ninventory, recipe, recipe_item\nproduction_order, quality_inspection\ninventory_movements" as CORE
+
+component "kizuna-iam-service :8083\nschema iam\n-----\nusers, users_roles" as IAM
+
+component "MongoDB" as MG
+
+component "kizuna-data-service :8085\ncolecoes de eventos CQRS" as DATA
+
+component "kizuna-audit-service :8087\ncolecao audit_logs" as AUDIT
+
+component "kizuna-notification-service :8086\ncolecao notifications" as NOTIF
+
+component "Keycloak\nusuarios do realm Kizuna" as KC
+
+CORE -down-> PG
+IAM -down-> PG
+IAM -down-> KC
+DATA -down-> MG
+AUDIT -down-> MG
+NOTIF -down-> MG
+
+@enduml

@@ -1,0 +1,32 @@
+@startuml KIZUNA_Comp_Acesso
+title Componentes - Acesso e roteamento
+
+skinparam shadowing false
+skinparam defaultFontSize 15
+skinparam componentFontSize 14
+skinparam nodesep 40
+skinparam ranksep 38
+top to bottom direction
+
+actor Operador as User
+
+component "Frontend Web" as FE
+
+component "API Gateway\nporta 8080\n-----\n/core -> core-service :8082\n/iam -> iam-service :8083\n/data -> data-service :8085\n/audit -> audit-service :8087\n/notification -> notification :8086\n/ai -> ai-service :8090" as GW
+
+component "Keycloak\nlogin e validacao JWT" as KC
+
+component "Eureka Server\nporta 8761\ndiscovery dos servicos lb" as EU
+
+User -down-> FE : HTTPS
+FE -down-> GW : REST Bearer JWT
+FE -right-> KC : OAuth2 login
+GW -down-> KC : valida token
+GW -down-> EU : lb data audit notification ai
+
+note as N1
+  Core e IAM: rota com URL fixa.
+  Demais paths: balanceamento via Eureka.
+end note
+
+@enduml

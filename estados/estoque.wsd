@@ -1,0 +1,23 @@
+@startuml KIZUNA_Estados_Estoque
+title Fatia 3/3 - Estados do estoque (Inventory.status)
+
+skinparam shadowing false
+
+state GOOD
+state CRITICAL
+
+[*] --> GOOD : type = WASTE\n(sempre GOOD)
+
+[*] --> GOOD : quantity maior que minStock
+[*] --> CRITICAL : quantity menor ou igual minStock
+
+GOOD --> CRITICAL : atualizar quantidade\nabaixo do minimo
+CRITICAL --> GOOD : repor estoque\nacima do minimo
+
+note as N3
+  Calculado em updateStatus().
+  WASTE ignora regra de minimo.
+  Persistido como VARCHAR no PostgreSQL.
+end note
+
+@enduml

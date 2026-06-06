@@ -1,0 +1,97 @@
+@startuml KIZUNA_Fatia_04_Dados_CQRS
+title Fatia 4/5 - Modelo de leitura (Data Service)
+
+skinparam classAttributeIconSize 0
+left to right direction
+
+package "kizuna-data-service" {
+
+  class ProductionEvent <<Document>> {
+    -id: String
+    -orderId: Long
+    -recipeName: String
+    -status: String
+    -type: String
+    -timestamp: LocalDateTime
+    -quantity: Number
+    -priority: Number
+    --
+    +getOrderId(): Long
+    +getRecipeName(): String
+    +getTimestamp(): LocalDateTime
+  }
+
+  class InventoryEvent <<Document>> {
+    -id: String
+    -inventoryId: Long
+    -inventoryName: String
+    -status: String
+    -active: boolean
+    -type: String
+    -quantity: Number
+    -timestamp: LocalDateTime
+    --
+    +getInventoryId(): Long
+    +isActive(): boolean
+  }
+
+  class RecipeEvent <<Document>> {
+    -id: String
+    -recipeId: Long
+    -recipeName: String
+    -type: String
+    -timestamp: LocalDateTime
+    --
+    +getRecipeId(): Long
+    +getRecipeName(): String
+  }
+
+  class InventoryMovementEvent <<Document>> {
+    -id: String
+    -inventoryId: Long
+    -inventoryName: String
+    -movementType: String
+    -quantity: Number
+    -timestamp: LocalDateTime
+    --
+    +getInventoryId(): Long
+    +getMovementType(): String
+  }
+
+  class QualityInspectionEvent <<Document>> {
+    -id: String
+    -orderId: Long
+    -productName: String
+    -type: String
+    -result: String
+    -timestamp: LocalDateTime
+    --
+    +getOrderId(): Long
+    +getResult(): String
+  }
+}
+
+class ProductionOrderRef <<Core ref>> {
+  +id: Long
+}
+
+class InventoryRef <<Core ref>> {
+  +id: Long
+}
+
+class RecipeRef <<Core ref>> {
+  +id: Long
+}
+
+ProductionEvent ..> ProductionOrderRef : orderId
+InventoryEvent ..> InventoryRef : inventoryId
+RecipeEvent ..> RecipeRef : recipeId
+InventoryMovementEvent ..> InventoryRef : inventoryId
+QualityInspectionEvent ..> ProductionOrderRef : orderId
+
+note bottom
+  Projecoes MongoDB sem JPA.
+  Referencias logicas ao Core (Fatias 1 e 2).
+end note
+
+@enduml

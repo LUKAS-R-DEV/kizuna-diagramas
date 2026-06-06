@@ -1,0 +1,31 @@
+@startuml KIZUNA_Estados_Inspecao
+title Fatia 2/3 - Inspecao de Qualidade e efeito na OP
+
+skinparam shadowing false
+
+state OP_WAITING_INSPECTION
+state OP_APPROVED
+state OP_REWORK
+state OP_REJECTED
+
+[*] --> OP_WAITING_INSPECTION : finalizar OP
+
+OP_WAITING_INSPECTION --> OP_APPROVED : inspecao APPROVED\naddStockProduction
+OP_WAITING_INSPECTION --> OP_REWORK : inspecao REWORK\nreworkCount menor que 1
+OP_WAITING_INSPECTION --> OP_REJECTED : inspecao REJECTED\nregisterProductionWaste
+
+OP_REWORK --> OP_IN_PROGRESS : reworkProductionOrder
+
+state OP_IN_PROGRESS
+
+OP_APPROVED --> [*]
+OP_REJECTED --> [*]
+OP_IN_PROGRESS --> OP_WAITING_INSPECTION : finalizar novamente
+
+note as N2
+  QualityInspection e criada com status
+  final em um unico POST.
+  Nao ha mudanca de estado da inspecao apos criar.
+end note
+
+@enduml

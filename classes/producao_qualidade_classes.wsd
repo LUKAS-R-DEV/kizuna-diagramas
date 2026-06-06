@@ -1,0 +1,115 @@
+@startuml KIZUNA_Fatia_02_Producao_Qualidade
+title Fatia 2/5 - Producao e Qualidade (Core)
+
+skinparam classAttributeIconSize 0
+
+package "Kizuna-core-service" {
+
+  class ProductionOrder <<Entity>> {
+    -id: Long
+    -quantityToProduce: Integer
+    -startTime: LocalDateTime
+    -lastStartTime: LocalDateTime
+    -workedMinutes: Long
+    -estimatedTotalTime: Long
+    -operatorName: String
+    -operatorId: String
+    -endTime: LocalDateTime
+    -reworkCount: Integer
+    -createdBy: String
+    -createdAt: LocalDateTime
+    -updatedAt: LocalDateTime
+    -priority: Integer
+    -deadline: LocalDateTime
+    -queuePosition: Integer
+    -status: ProductionOrderStatus
+    -recipe: Recipe
+    --
+    +prePersist(): void
+    +preUpdate(): void
+    +getId(): Long
+    +getStatus(): ProductionOrderStatus
+    +setStatus(ProductionOrderStatus): void
+    +getRecipe(): Recipe
+    +getOperatorId(): String
+  }
+
+  enum ProductionOrderStatus {
+    PLANNED
+    IN_PROGRESS
+    WAITING_INSPECTION
+    APPROVED
+    PAUSED
+    REWORK
+    REJECTED
+    CANCELLED
+    FINISHED_BY_TIME
+  }
+
+  class QualityInspection <<Entity>> {
+    -id: Long
+    -productionOrder: ProductionOrder
+    -status: QualityInspectionStatus
+    -notes: String
+    -inspectedBy: String
+    -createdAt: LocalDateTime
+    --
+    -prePersist(): void
+    +getProductionOrder(): ProductionOrder
+    +getStatus(): QualityInspectionStatus
+    +setStatus(QualityInspectionStatus): void
+  }
+
+  enum QualityInspectionStatus {
+    APPROVED
+    REWORK
+    REJECTED
+  }
+
+  class Recipe <<Entity>> {
+    -id: Long
+    -name: String
+    -estimatedProductionTime: Long
+    --
+    +getName(): String
+    +getItems(): Set~RecipeItem~
+  }
+
+  class RecipeItem <<Entity>> {
+    -inventory: Inventory
+    -quantity: Double
+  }
+
+  class Inventory <<Entity>> {
+    -id: Long
+    -name: String
+    -quantity: Double
+    -type: Type
+  }
+
+  ProductionOrder --> Recipe
+  QualityInspection --> ProductionOrder
+  ProductionOrder --> ProductionOrderStatus
+  QualityInspection --> QualityInspectionStatus
+  Recipe *-- RecipeItem
+  RecipeItem --> Inventory
+}
+
+package "kizuna-iam-service" {
+  class User <<Entity>> {
+    -keycloakId: String
+    -username: String
+    --
+    +getKeycloakId(): String
+    +getUsername(): String
+  }
+}
+
+ProductionOrder ..> User : operatorId
+
+note bottom of ProductionOrder
+  Ao iniciar, consome insumos da Recipe (Fatia 1).
+  Ver Fatia 5 para eventos RabbitMQ.
+end note
+
+@enduml

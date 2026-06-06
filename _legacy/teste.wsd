@@ -1,0 +1,53 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Insumo {
+  id: UUID
+  nome: String
+  quantidade: double
+  estoqueMinimo: double
+
+  + registrarEntrada(quantidade: double)
+  + consumirInsumo(quantidade: double)
+  + verificarEstoqueMinimo(): boolean
+}
+
+class MovimentacaoEstoque {
+  id: UUID
+  tipo: String
+  quantidade: double
+  criadoEm: Timestamp
+
+  + registrarMovimentacao()
+}
+
+class ConsumoInsumo {
+  id: UUID
+  quantidadeNecessaria: double
+
+  + reservarInsumo()
+}
+
+class FichaTecnica {
+  id: UUID
+  nomeProduto: String
+  criadoEm: Timestamp
+
+  + criarFicha()
+  + adicionarInsumo(item: ItemFichaTecnica)
+  + removerInsumo(item: ItemFichaTecnica)
+}
+
+class ItemFichaTecnica {
+  id: UUID
+  quantidade: double
+}
+
+ConsumoInsumo "*" --> "1" Insumo
+MovimentacaoEstoque "*" --> "1" Insumo
+MovimentacaoEstoque "*" --> "0..1" ConsumoInsumo
+
+FichaTecnica "1" --> "*" ItemFichaTecnica
+ItemFichaTecnica "*" --> "1" Insumo
+
+@enduml

@@ -1,0 +1,38 @@
+@startuml KIZUNA_BPMN_02_Inspecao
+title BPMN 2/2 - Inspecao de qualidade
+
+skinparam shadowing false
+skinparam defaultFontSize 14
+
+|Inspetor|
+start
+:OP em WAITING_INSPECTION;
+:Registrar inspecao de qualidade;
+
+if (Resultado aprovado?) then (sim)
+  :Entrada produto no estoque;
+  :OP APPROVED;
+  stop
+endif
+
+if (Resultado rejeitado?) then (sim)
+  :Registrar desperdicio;
+  :OP REJECTED;
+  stop
+endif
+
+if (Ja houve retrabalho?) then (sim)
+  stop
+endif
+
+:OP REWORK;
+
+|Operador|
+:Reiniciar producao IN_PROGRESS;
+:Finalizar producao WAITING_INSPECTION;
+
+|Inspetor|
+:Realizar nova inspecao;
+stop
+
+@enduml

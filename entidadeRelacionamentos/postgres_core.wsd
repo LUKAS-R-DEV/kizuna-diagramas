@@ -1,0 +1,105 @@
+@startuml KIZUNA_DER_PostgreSQL
+
+title DER Fisico - PostgreSQL\n(database kizuna, schema core)
+
+entity "users" as users {
+  * **keycloak_id** : VARCHAR <<PK>>
+  --
+  username : VARCHAR
+  full_name : VARCHAR
+  email : VARCHAR
+}
+
+entity "users_roles" as users_roles {
+  * **users_keycloak_id** : VARCHAR <<FK>>
+  --
+  roles : VARCHAR
+}
+
+entity "inventory" as inventory {
+  * **id** : BIGINT <<PK>>
+  --
+  name : VARCHAR
+  category : VARCHAR
+  location : VARCHAR
+  quantity : DOUBLE
+  min_stock : DOUBLE
+  supplier : VARCHAR
+  status : VARCHAR
+  item_type : VARCHAR
+  active : BOOLEAN
+}
+
+entity "recipe" as recipe {
+  * **id** : BIGINT <<PK>>
+  --
+  name : VARCHAR
+  description : VARCHAR
+  active : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  estimated_production_time : BIGINT
+  * **product_id** : BIGINT <<FK>>
+}
+
+entity "recipe_item" as recipe_item {
+  * **id** : BIGINT <<PK>>
+  --
+  * **recipe_id** : BIGINT <<FK>>
+  * **inventory_id** : BIGINT <<FK>>
+  quantity : DOUBLE
+}
+
+entity "inventory_movements" as inventory_movements {
+  * **id** : BIGINT <<PK>>
+  --
+  * **inventory_id** : BIGINT <<FK>>
+  quantity : DOUBLE
+  reason : VARCHAR
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  movement_type : VARCHAR
+}
+
+entity "production_order" as production_order {
+  * **id** : BIGINT <<PK>>
+  --
+  quantity_to_produce : INTEGER
+  start_time : TIMESTAMP
+  last_start_time : TIMESTAMP
+  worked_minutes : BIGINT
+  estimated_total_time : BIGINT
+  operator_name : VARCHAR
+  operator_id : VARCHAR
+  end_time : TIMESTAMP
+  rework_count : INTEGER
+  created_by : VARCHAR
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+  priority : INTEGER
+  deadline : TIMESTAMP
+  queue_position : INTEGER
+  order_status : VARCHAR
+  * **recipe_id** : BIGINT <<FK>>
+}
+
+entity "quality_inspection" as quality_inspection {
+  * **id** : BIGINT <<PK>>
+  --
+  * **production_order_id** : BIGINT <<FK>>
+  inspection_status : VARCHAR
+  notes : VARCHAR
+  inspected_by : VARCHAR
+  created_at : TIMESTAMP
+}
+
+users ||--o{ users_roles : possui
+
+inventory ||--o{ recipe : produto_final
+recipe ||--|{ recipe_item : compoe
+inventory ||--|{ recipe_item : insumo
+inventory ||--o{ inventory_movements : movimenta
+recipe ||--o{ production_order : executa
+production_order ||--o{ quality_inspection : inspeciona
+
+@enduml

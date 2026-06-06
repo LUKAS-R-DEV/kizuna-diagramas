@@ -1,0 +1,192 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' =========================
+' USUÁRIO
+' =========================
+class Usuario {
+  id: UUID
+  nome: String
+  email: String
+  senhaHash: String
+  perfil: String
+  criadoEm: Timestamp
+
+  + registrarUsuario()
+  + alterarDados()
+  + desativarUsuario()
+  + autenticar(senha: String): boolean
+  + solicitarRecuperacaoSenha()
+}
+
+' =========================
+' PRODUÇÃO
+' =========================
+class OrdemProducao {
+  id: UUID
+  codigo: String
+  prioridade: int
+  status: String
+  prazo: Date
+
+  + planejarOrdem()
+  + iniciarProducao()
+  + finalizarProducao()
+  + cancelarOrdem()
+  + reordenarFila()
+}
+
+class LoteProducao {
+  id: UUID
+  status: String
+  iniciadoEm: Timestamp
+  finalizadoEm: Timestamp
+
+  + iniciarLote()
+  + finalizarLote()
+  + bloquearLote()
+  + enviarParaInspecao()
+}
+
+' =========================
+' QUALIDADE
+' =========================
+class InspecaoQualidade {
+  id: UUID
+  resultado: String
+  observacoes: String
+  inspecionadoEm: Timestamp
+
+  + registrarInspecao(resultado: String, observacoes: String)
+  + aprovarLote()
+  + reprovarLote()
+}
+
+' =========================
+' ESTOQUE
+' =========================
+class Insumo {
+  id: UUID
+  nome: String
+  quantidade: double
+  estoqueMinimo: double
+
+  + registrarEntrada(quantidade: double)
+  + consumirInsumo(quantidade: double)
+  + verificarEstoqueMinimo(): boolean
+}
+
+class MovimentacaoEstoque {
+  id: UUID
+  tipo: String
+  quantidade: double
+  criadoEm: Timestamp
+
+  + registrarMovimentacao()
+}
+
+class ConsumoInsumo {
+  id: UUID
+  quantidadeNecessaria: double
+
+  + reservarInsumo()
+}
+
+' =========================
+' FICHA TÉCNICA (BOM)
+' =========================
+class FichaTecnica {
+  id: UUID
+  nomeProduto: String
+  criadoEm: Timestamp
+
+  + criarFicha()
+  + adicionarInsumo(item: ItemFichaTecnica)
+  + removerInsumo(item: ItemFichaTecnica)
+}
+
+class ItemFichaTecnica {
+  id: UUID
+  quantidade: double
+}
+
+' =========================
+' ALERTAS
+' =========================
+class Alerta {
+  id: UUID
+  titulo: String
+  mensagem: String
+  tipo: String
+  lido: boolean
+  criadoEm: Timestamp
+
+  + notificarUsuario()
+  + marcarComoLido()
+}
+
+' =========================
+' AUDITORIA / EVENTOS
+' =========================
+class RegistroAuditoria {
+  id: UUID
+  acao: String
+  entidade: String
+  entidadeId: UUID
+  valorAntigo: String
+  valorNovo: String
+  criadoEm: Timestamp
+
+  + registrarAuditoria()
+}
+
+class EventoSistema {
+  id: UUID
+  tipoEvento: String
+  payload: JSON
+  status: String
+  criadoEm: Timestamp
+
+  + publicarEvento()
+  + atualizarStatus(status: String)
+}
+
+' =========================
+' RECUPERAÇÃO DE SENHA
+' =========================
+class RecuperacaoSenha {
+  id: UUID
+  token: String
+  expiraEm: Timestamp
+  utilizado: boolean
+
+  + gerarToken()
+  + validarToken(): boolean
+  + marcarComoUtilizado()
+}
+
+' =========================
+' RELACIONAMENTOS
+' =========================
+
+Usuario "1" --> "*" OrdemProducao : planeja
+Usuario "1" --> "*" InspecaoQualidade : inspeciona
+Usuario "1" --> "*" Alerta : recebe
+Usuario "1" --> "*" RegistroAuditoria : gera
+
+OrdemProducao "1" --> "*" LoteProducao
+OrdemProducao "1" --> "*" ConsumoInsumo
+
+LoteProducao "1" --> "1" InspecaoQualidade
+
+ConsumoInsumo "*" --> "1" Insumo
+
+MovimentacaoEstoque "*" --> "1" Insumo
+MovimentacaoEstoque "*" --> "0..1" OrdemProducao
+
+FichaTecnica "1" --> "*" ItemFichaTecnica
+ItemFichaTecnica "*" --> "1" Insumo
+
+RecuperacaoSenha "*" --> "1" Usuario
+
+@enduml

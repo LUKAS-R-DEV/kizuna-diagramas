@@ -1,0 +1,71 @@
+@startuml KIZUNA_05_Mensageria
+title Fatia 5/6 - Mensageria (Core Service)
+
+skinparam classAttributeIconSize 0
+top to bottom direction
+
+package "Kizuna-core-service :: shared.messaging" {
+
+  class EventTopics {
+    -PRODUCTION_CREATED: String
+    -PRODUCTION_STARTED: String
+    -PRODUCTION_FINISHED: String
+    -PRODUCTION_PAUSED: String
+    -PRODUCTION_REWORK: String
+    -INVENTORY_CREATED: String
+    -INVENTORY_UPDATED: String
+    -INVENTORY_ENTRY: String
+    -INVENTORY_EXIT: String
+    -RECIPE_CREATED: String
+    -RECIPE_UPDATED: String
+    -INSPECTION_APPROVED: String
+    -INSPECTION_REJECTED: String
+    -INSPECTION_REWORK: String
+    -AUDIT: String
+    -NOTIFICATION: String
+  }
+
+  class EventPublisher {
+    -rabbitTemplate: RabbitTemplate
+    --
+    +EventPublisher(rabbitTemplate: RabbitTemplate): void
+    +publish(...): void
+  }
+
+  EventPublisher ..> EventTopics : topic
+}
+
+class ProductionOrderRef <<Core ref>> {
+  +id: Long
+}
+
+class InventoryRef <<Core ref>> {
+  +id: Long
+}
+
+class RecipeRef <<Core ref>> {
+  +id: Long
+}
+
+class QualityInspectionRef <<Core ref>> {
+  +id: Long
+}
+
+class RabbitMQRef <<Infra ref>> {
+  +exchange: String
+}
+
+ProductionOrderRef ..> EventPublisher : publica
+InventoryRef ..> EventPublisher : publica
+RecipeRef ..> EventPublisher : publica
+QualityInspectionRef ..> EventPublisher : publica
+EventPublisher ..> RabbitMQRef : convertAndSend
+
+note bottom
+  EventPublisher monta payload entity, entityId,
+  userId, username, data e envia ao RabbitMQ.
+  Consumidores: audit-service, notification-service,
+  data-service (Fatias 4 e 6).
+end note
+
+@enduml

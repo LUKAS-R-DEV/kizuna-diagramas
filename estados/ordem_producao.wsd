@@ -1,0 +1,48 @@
+@startuml KIZUNA_Estados_Producao
+title Fatia 1/3 - Estados da Ordem de Producao
+
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #E8F4FD
+  BorderColor #336791
+}
+
+[*] --> PLANNED : criar()
+
+PLANNED --> IN_PROGRESS : iniciar()\n(de PLANNED)
+PLANNED --> CANCELLED : cancelar()
+
+PAUSED --> IN_PROGRESS : iniciar() ou retomar()
+
+IN_PROGRESS --> PAUSED : pausar()
+IN_PROGRESS --> WAITING_INSPECTION : finalizar()
+IN_PROGRESS --> FINISHED_BY_TIME : autoFinishByTime()\n(tempo estimado atingido)
+
+WAITING_INSPECTION --> APPROVED : inspecao aprovada
+WAITING_INSPECTION --> REJECTED : inspecao rejeitada
+WAITING_INSPECTION --> REWORK : inspecao retrabalho\n(reworkCount menor que 1)
+
+REWORK --> IN_PROGRESS : reworkProductionOrder()\n(max. 1 retrabalho)
+
+APPROVED --> [*]
+REJECTED --> [*]
+CANCELLED --> [*]
+FINISHED_BY_TIME --> [*]
+
+note right of PLANNED
+  Estado inicial ao criar OP.
+  Fila: queuePosition entre PLANNED.
+end note
+
+note right of WAITING_INSPECTION
+  Operador finaliza producao.
+  Inspetor registra inspecao (Fatia 2).
+end note
+
+note right of FINISHED_BY_TIME
+  Encerramento automatico por tempo.
+  Nao passa por WAITING_INSPECTION
+  no codigo atual.
+end note
+
+@enduml

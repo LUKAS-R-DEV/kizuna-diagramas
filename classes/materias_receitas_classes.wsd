@@ -1,0 +1,112 @@
+@startuml KIZUNA_Fatia_01_Materiais_Receitas
+title Fatia 1/5 - Materiais e Receitas (Core)
+
+skinparam classAttributeIconSize 0
+top to bottom direction
+
+package "Kizuna-core-service" {
+
+  class Inventory <<Entity>> {
+    -id: Long
+    -name: String
+    -category: String
+    -location: String
+    -quantity: Double
+    -minStock: Double
+    -supplier: String
+    -status: Status
+    -type: Type
+    -active: Boolean
+    --
+    +updateStatus(): void
+    +getId(): Long
+    +getName(): String
+    +getQuantity(): Double
+    +getStatus(): Status
+    +getType(): Type
+    +setQuantity(Double): void
+  }
+
+  enum Status {
+    CRITICAL
+    GOOD
+  }
+
+  enum Type {
+    RAW
+    FINISHED
+    WASTE
+    +fromString(value: String): Type
+  }
+
+  class Recipe <<Entity>> {
+    -id: Long
+    -name: String
+    -description: String
+    -active: Boolean
+    -createdAt: LocalDateTime
+    -updatedAt: LocalDateTime
+    -estimatedProductionTime: Long
+    -product: Inventory
+    -items: Set~RecipeItem~
+    --
+    +prePersist(): void
+    +preUpdate(): void
+    +equals(Object): boolean
+    +hashCode(): int
+    +addItem(RecipeItem): void
+    +removeItem(RecipeItem): void
+    +getProduct(): Inventory
+    +getItems(): Set~RecipeItem~
+  }
+
+  class RecipeItem <<Entity>> {
+    -id: Long
+    -recipe: Recipe
+    -inventory: Inventory
+    -quantity: Double
+    --
+    +getRecipe(): Recipe
+    +setRecipe(Recipe): void
+    +getInventory(): Inventory
+    +setInventory(Inventory): void
+    +getQuantity(): Double
+  }
+
+  class InventoryMovement <<Entity>> {
+    -id: Long
+    -inventory: Inventory
+    -quantity: Double
+    -reason: String
+    -createdAt: LocalDateTime
+    -updatedAt: LocalDateTime
+    -type: MovementType
+    --
+    +prePersist(): void
+    +preUpdate(): void
+    +getInventory(): Inventory
+    +getType(): MovementType
+  }
+
+  enum MovementType {
+    ENTRY
+    EXIT
+    WASTE
+  }
+
+  Recipe --> Inventory : product
+  Recipe *-- RecipeItem : items
+  RecipeItem --> Recipe
+  RecipeItem --> Inventory : insumo
+  InventoryMovement --> Inventory
+  Inventory --> Status
+  Inventory --> Type
+  InventoryMovement --> MovementType
+}
+
+note bottom of Recipe
+  Produto final (Inventory FINISHED) e insumos (RAW)
+  compoem a BOM via RecipeItem.
+end note
+
+@enduml

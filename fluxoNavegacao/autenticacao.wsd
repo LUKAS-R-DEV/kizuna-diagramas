@@ -1,0 +1,24 @@
+@startuml KIZUNA_Nav_01_Auth
+title Fluxo de navegacao 1/3 - Autenticacao e entrada
+
+skinparam defaultFontSize 14
+skinparam shadowing false
+top to bottom direction
+
+start
+:Acessar aplicacao;
+:Keycloak login OAuth2;
+
+if (Autenticado?) then (nao)
+  stop
+endif
+
+if (Primeira sessao?) then (sim)
+  :Splash Screen;
+else (nao)
+endif
+
+:Home /home;
+stop
+
+@enduml

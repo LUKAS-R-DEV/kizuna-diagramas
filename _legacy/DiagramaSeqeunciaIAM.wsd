@@ -1,0 +1,30 @@
+@startuml
+actor "Sistema" as System
+
+participant "Production Service" as PS
+participant "Quality Service" as QS
+participant "Inventory Service" as IS
+participant "Message Broker" as MB
+participant "Event Service" as ES
+participant "Event Store" as DB
+
+== PUBLICAÇÃO DE EVENTOS ==
+
+PS -> MB : publish ProductionStarted
+QS -> MB : publish QualityInspected
+IS -> MB : publish InventoryUpdated
+
+== PERSISTÊNCIA DE EVENTOS ==
+
+MB -> ES : enviar evento
+ES -> DB : salvar evento
+
+== TRATAMENTO DE FALHAS ==
+
+alt Falha no processamento
+  ES -> ES : retry()
+else Falha persistente
+  ES -> MB : enviar para DLQ
+end
+
+@enduml

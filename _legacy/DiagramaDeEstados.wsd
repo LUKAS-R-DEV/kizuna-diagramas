@@ -1,0 +1,17 @@
+@startuml
+
+[*] --> Criada
+Criada --> Planejada
+Planejada --> Em_Producao
+Em_Producao --> Em_Inspecao
+
+Em_Inspecao --> Aprovada
+Em_Inspecao --> Reprovada
+
+Reprovada --> Bloqueada
+Bloqueada --> Reprocessamento
+Reprocessamento --> Em_Producao
+
+Aprovada --> Finalizada
+
+@enduml

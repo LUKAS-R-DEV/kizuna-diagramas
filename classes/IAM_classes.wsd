@@ -1,0 +1,38 @@
+@startuml KIZUNA_Fatia_03_IAM
+title Fatia 3/5 - Usuarios e acesso (IAM)
+
+skinparam classAttributeIconSize 0
+
+package "kizuna-iam-service" {
+
+  class User <<Entity>> {
+    -keycloakId: String
+    -username: String
+    -fullName: String
+    -email: String
+    -roles: List~String~
+    --
+    +User(keycloakId, username, email, fullName, roles): void
+    +getKeycloakId(): String
+    +getUsername(): String
+    +getEmail(): String
+    +getFullName(): String
+    +getRoles(): List~String~
+    +setRoles(List~String~): void
+  }
+}
+
+class Keycloak <<external>> {
+  +autenticar(): void
+  +emitirToken(): void
+  +sincronizarUsuario(): void
+}
+
+User ..> Keycloak
+
+note right of User
+  ProductionOrder.operatorId referencia keycloakId.
+  Detalhe em Fatia 2/5.
+end note
+
+@enduml

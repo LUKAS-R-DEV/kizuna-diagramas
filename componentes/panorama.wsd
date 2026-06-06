@@ -1,0 +1,41 @@
+@startuml KIZUNA_Componentes_Panorama
+title Panorama de componentes - KIZUNA
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+top to bottom direction
+
+component "Frontend Web" as FE
+
+component "gateway-service\nporta 8080" as GW
+component "eureka-server\nporta 8761" as EU
+
+package "Microsservicos" as MS {
+  component "kizuna-core-service\n8082" as CORE
+  component "kizuna-iam-service\n8083" as IAM
+  component "kizuna-data-service\n8085" as DATA
+  component "kizuna-audit-service\n8087" as AUDIT
+  component "kizuna-notification-service\n8086" as NOTIF
+  component "kizuna-ai-service\n8090" as AI
+}
+
+component "PostgreSQL\nkizuna" as PG <<database>>
+component "MongoDB" as MG <<database>>
+component "RabbitMQ" as MQ <<queue>>
+component "Keycloak" as KC
+
+FE --> GW : REST JWT
+GW --> EU : discovery
+GW --> MS : rotas /core /iam /data ...
+
+MS --> PG
+MS --> MG
+MS --> MQ
+MS --> KC : OAuth2 JWT
+
+note as N0
+  Detalhes nas fatias 1, 2 e 3.
+  Todos os servicos validam JWT via Keycloak.
+end note
+
+@enduml

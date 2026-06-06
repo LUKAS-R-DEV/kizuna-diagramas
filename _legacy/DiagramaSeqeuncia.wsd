@@ -1,0 +1,98 @@
+@startuml
+actor Usuario
+
+participant "Frontend" as FE
+participant "API Gateway" as GW
+participant "Auth Service" as AUTH
+participant "Production Service" as PROD
+participant "Inventory Service" as INV
+participant "Quality Service" as QUAL
+participant "Sequencing Service" as SEQ
+participant "Notification Service" as NOTIF
+
+database "PostgreSQL" as DB
+queue "Message Broker" as MQ
+
+' =========================
+' LOGIN
+' =========================
+Usuario -> FE : Login (email, senha)
+FE -> GW : POST /auth/login
+GW -> AUTH : autenticar()
+AUTH -> DB : validar credenciais
+DB --> AUTH : dados usuário
+AUTH --> GW : token JWT
+GW --> FE : login sucesso
+
+' =========================
+' CRIAR ORDEM
+' =========================
+Usuario -> FE : Criar ordem de produção
+FE -> GW : POST /orders
+GW -> PROD : createOrder()
+PROD -> DB : salvar ordem (CRIADA)
+PROD --> GW : sucesso
+GW --> FE : ordem criada
+
+' =========================
+' INICIAR PRODUÇÃO
+' =========================
+Usuario -> FE : Iniciar produção
+FE -> GW : POST /production/start
+GW -> PROD : startProduction()
+
+PROD -> INV : verificarEstoque()
+INV -> DB : consultar materiais
+DB --> INV : dados estoque
+
+alt Estoque suficiente
+    PROD -> INV : baixar materiais
+    INV -> DB : update estoque
+
+    PROD -> DB : status = EM_PRODUCAO
+
+    PROD -> MQ : evento "ProductionStarted"
+
+    MQ -> NOTIF : notificar início
+    NOTIF -> DB : salvar notificação
+
+else Estoque insuficiente
+    PROD --> GW : erro
+    GW --> FE : estoque insuficiente
+end
+
+' =========================
+' FINALIZAR PRODUÇÃO
+' =========================
+Usuario -> FE : Finalizar produção
+FE -> GW : POST /production/finish
+GW -> PROD : finishProduction()
+PROD -> DB : status = EM_INSPECAO
+
+' =========================
+' INSPEÇÃO DE QUALIDADE
+' =========================
+Usuario -> FE : Registrar inspeção
+FE -> GW : POST /inspection
+GW -> QUAL : registerInspection()
+
+QUAL -> DB : salvar inspeção
+
+alt Aprovado
+    QUAL -> DB : status = APROVADO
+
+else Reprovado
+    QUAL -> DB : status = REPROVADO
+    QUAL -> MQ : evento "LoteReprovado"
+
+    MQ -> SEQ : consumir evento
+    SEQ -> SEQ : recalcular fila
+
+    SEQ -> NOTIF : enviar alerta
+    NOTIF -> DB : salvar notificação
+end
+
+QUAL --> GW : resposta
+GW --> FE : resultado exibido
+
+@enduml

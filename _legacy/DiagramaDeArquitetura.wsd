@@ -1,0 +1,56 @@
+@startuml
+
+node "Usuário" {
+  component Browser
+}
+
+node "Frontend" {
+  component React
+}
+
+node "Backend" {
+
+  component "API Gateway" as gateway
+
+  package "Microservices" {
+    component Auth_Service
+    component Production_Service
+    component Quality_Service
+    component Sequencing_Service
+    component Report_Service
+  }
+
+}
+
+database PostgreSQL
+database MongoDB
+queue Message_Broker
+
+' Fluxo principal
+Browser --> React
+React --> gateway
+
+' Gateway -> serviços
+gateway --> Auth_Service
+gateway --> Production_Service
+gateway --> Quality_Service
+gateway --> Report_Service
+
+' Persistência
+Auth_Service --> PostgreSQL
+Production_Service --> PostgreSQL
+Quality_Service --> PostgreSQL
+
+Report_Service --> MongoDB
+
+' Mensageria (event-driven)
+Quality_Service --> Message_Broker
+
+Message_Broker --> Sequencing_Service
+Message_Broker --> Production_Service
+Message_Broker --> Report_Service
+
+' Orquestração
+Sequencing_Service --> Production_Service
+
+@enduml

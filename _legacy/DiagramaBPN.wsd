@@ -1,0 +1,69 @@
+@startuml
+
+entity User {
+  id : UUID
+  name
+  email
+  role
+}
+
+entity Product {
+  id : UUID
+  name
+  standard_time
+}
+
+entity ProductionOrder {
+  id : UUID
+  product_id
+  status
+  priority
+}
+
+entity ProductionLot {
+  id : UUID
+  order_id
+  status
+}
+
+entity Material {
+  id : UUID
+  name
+  current_quantity
+}
+
+entity ProductRecipe {
+  id : UUID
+  product_id
+}
+
+entity RecipeItem {
+  id : UUID
+  recipe_id
+  material_id
+  quantity
+}
+
+entity InventoryMovement {
+  id : UUID
+  material_id
+  type
+  quantity
+}
+
+entity QualityInspection {
+  id : UUID
+  lot_id
+  result
+}
+
+User ||--o{ ProductionOrder
+ProductionOrder ||--o{ ProductionLot
+Product ||--o{ ProductionOrder
+Product ||--o{ ProductRecipe
+ProductRecipe ||--o{ RecipeItem
+Material ||--o{ RecipeItem
+Material ||--o{ InventoryMovement
+ProductionLot ||--o{ QualityInspection
+
+@enduml

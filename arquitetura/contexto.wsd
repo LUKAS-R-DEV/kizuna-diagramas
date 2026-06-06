@@ -1,0 +1,38 @@
+@startuml KIZUNA_Arq_Unico
+title Arquitetura geral do sistema KIZUNA
+
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam nodesep 25
+skinparam ranksep 28
+top to bottom direction
+
+actor "Operador\nPlanejador\nInspetor" as User
+
+component "Frontend Web\nporta 80" as FE
+component "API Gateway\nporta 8080" as GW
+component "Eureka Server\nporta 8761" as EU
+
+component "Microsservicos\n-----\ncore 8082 producao e estoque\niam 8083 usuarios\ndata 8085 CQRS\naudit 8087 trilha\nnotification 8086 WebSocket\nai 8090 LLM" as MS
+
+component "PostgreSQL 5432\nMongoDB 27017\nRabbitMQ 5672" as INF
+
+component "Keycloak\nOAuth2 JWT" as KC
+component "API Groq\nexterna" as GROQ
+
+User -down-> FE
+FE -down-> GW
+FE -down-> KC
+GW -down-> EU
+GW -down-> MS
+GW -down-> KC
+MS -down-> INF
+MS -down-> GROQ
+
+note as NA
+  Core publica eventos no RabbitMQ.
+  Data, Audit e Notification consomem
+  de forma assincrona (EDA + CQRS).
+end note
+
+@enduml
